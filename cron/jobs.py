@@ -2457,8 +2457,12 @@ def _advance_after_run(job: dict[str, Any], now: str, *, ladder_rung: bool = Fal
             _complete_job_record(job)
             return
 
-    job["next_run_at"] = compute_next_run(
-        job["schedule"], now, timezone=job.get("timezone"))
+    # ponytail: interval keeps dispatch-time anchor; recomputing from completion adds run duration every round
+    if kind == "interval" and job.get("next_run_at"):
+        pass
+    else:
+        job["next_run_at"] = compute_next_run(
+            job["schedule"], now, timezone=job.get("timezone"))
     if job["next_run_at"] is not None:
         if job.get("state") != "paused":
             job["state"] = "scheduled"
